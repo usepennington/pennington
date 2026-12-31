@@ -155,7 +155,15 @@ public static class PenningtonExtensions
         services.AddSingleton<FileWatchDispatcher>();
 
         // Highlighting: register TextMate and Shell highlighters, then the service
-        services.AddSingleton<TextMateLanguageRegistry>();
+        services.AddSingleton(_ =>
+        {
+            var registry = new TextMateLanguageRegistry();
+            foreach (var (languageId, grammarJson) in options.Highlighting.TextMateGrammars)
+            {
+                registry.AddGrammar(languageId, grammarJson);
+            }
+            return registry;
+        });
         services.AddSingleton<ICodeHighlighter, TextMateHighlighter>(sp =>
             new TextMateHighlighter(sp.GetRequiredService<TextMateLanguageRegistry>()));
         services.AddSingleton<ICodeHighlighter, ShellHighlighter>();

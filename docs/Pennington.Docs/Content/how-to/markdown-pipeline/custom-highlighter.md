@@ -1,15 +1,33 @@
 ---
 title: "Add a custom syntax highlighter"
-description: "Implement ICodeHighlighter for a fence language TextMateSharp doesn't cover and register it with HighlightingOptions.AddHighlighter."
+description: "Color a fence language TextMateSharp doesn't cover: register a TextMate grammar with HighlightingOptions.AddTextMateGrammar, or implement ICodeHighlighter and register it with AddHighlighter."
 uid: how-to.markdown-pipeline.custom-highlighter
 order: 3
 sectionLabel: "Markdown Pipeline"
 tags: [highlighting, extensibility, textmate, code-blocks]
 ---
 
-To color a fence language TextMateSharp does not cover — a DSL, config format, or domain notation — implement `ICodeHighlighter`. For line-level callouts on a language already supported, see <xref:how-to.code-samples.code-annotations>. For transforming the fence body rather than coloring its tokens, see <xref:how-to.markdown-pipeline.code-block-preprocessor>.
+To color a fence language TextMateSharp does not cover — a DSL, config format, or domain notation — register a TextMate grammar for it, or implement `ICodeHighlighter` when no grammar exists. For line-level callouts on a language already supported, see <xref:how-to.code-samples.code-annotations>. For transforming the fence body rather than coloring its tokens, see <xref:how-to.markdown-pipeline.code-block-preprocessor>.
 
 The recipe below references `examples/ExtensibilityLabExample/PipelineHighlighter.cs`, which stakes out a fictional `pipeline` DSL against a bare `AddPennington` host.
+
+## If you already have a TextMate grammar
+
+A language with a TextMate grammar (`.tmLanguage.json`) needs no highlighter class. Register the grammar with `HighlightingOptions.AddTextMateGrammar` and the built-in `TextMateHighlighter` tokenizes the fence like any shipped language:
+
+```csharp
+builder.Services.AddPennington(penn =>
+{
+    penn.Highlighting.AddTextMateGrammar("tally", File.ReadAllText("tally.tmLanguage.json"));
+});
+```
+
+- The first argument is the fence tag (` ```tally `), matched case-insensitively. Call `AddTextMateGrammar` once per alias to route several tags to the same grammar.
+- The grammar JSON must declare a `scopeName`; registration throws an `ArgumentException` when it is missing or the JSON does not parse.
+- Tokens are emitted with the `hljs-*` classes the theme already styles, mapped from the grammar's scope names by prefix: `keyword.*` becomes `hljs-keyword`, `string.*` becomes `hljs-string`, `comment.*` becomes `hljs-comment`, `constant.numeric.*` becomes `hljs-number`. Name the grammar's scopes with the standard TextMate conventions and no extra CSS is needed.
+- A custom grammar registered under a built-in language's tag replaces the built-in grammar for that tag.
+
+On a DocSite, make the same call through `DocSiteOptions.ConfigurePennington`. The rest of this page covers the other case: a language with no grammar, colored by a hand-written highlighter.
 
 ## Before you begin
 
