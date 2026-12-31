@@ -1,11 +1,34 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Pennington.Highlighting;
+using Pennington.Infrastructure;
 
 namespace Pennington.Tests.Highlighting;
 
 public class HighlightingServiceTests
 {
+    [Fact]
+    public void AddTextMateGrammar_RoutesFenceThroughBuiltInTextMateHighlighter()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddPennington(penn =>
+        {
+            penn.SiteTitle = "Custom Grammar";
+            penn.Highlighting.AddTextMateGrammar("tally", """
+                {
+                  "scopeName": "source.tally",
+                  "patterns": [ { "name": "keyword.control.tally", "match": "\\btotal\\b" } ]
+                }
+                """);
+        });
+        using var provider = services.BuildServiceProvider();
+
+        var result = provider.GetRequiredService<HighlightingService>().Highlight("total 42", "tally");
+
+        result.ShouldContain("<span class=\"hljs-keyword\">total</span>");
+    }
+
     [Fact]
     public void Highlight_NoRegisteredHighlighters_FallsBackToPlainText()
     {

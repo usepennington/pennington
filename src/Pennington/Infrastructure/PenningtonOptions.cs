@@ -246,6 +246,7 @@ public sealed class ContentFormatOptions
 public sealed class HighlightingOptions
 {
     private readonly List<ICodeHighlighter> _highlighters = [];
+    private readonly List<(string LanguageId, string GrammarJson)> _textMateGrammars = [];
 
     /// <summary>Registers a highlighter type, constructed with its parameterless constructor.</summary>
     public void AddHighlighter<T>() where T : ICodeHighlighter, new()
@@ -257,5 +258,21 @@ public sealed class HighlightingOptions
 
     /// <summary>Highlighters registered via <see cref="AddHighlighter(ICodeHighlighter)"/> or the generic overload.</summary>
     public IReadOnlyList<ICodeHighlighter> Highlighters => _highlighters;
+
+    /// <summary>
+    /// Registers a custom TextMate grammar so <paramref name="languageId"/> fences are colored by the
+    /// built-in <see cref="TextMateHighlighter"/>, with the same <c>hljs-*</c> classes as every shipped language.
+    /// </summary>
+    /// <param name="languageId">The fence language identifier (e.g. <c>mylang</c>), matched case-insensitively.</param>
+    /// <param name="grammarJson">The TextMate grammar as JSON (<c>.tmLanguage.json</c>); it must declare a <c>scopeName</c>.</param>
+    public void AddTextMateGrammar(string languageId, string grammarJson)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(grammarJson);
+        _textMateGrammars.Add((languageId, grammarJson));
+    }
+
+    /// <summary>Custom TextMate grammars registered via <see cref="AddTextMateGrammar"/>.</summary>
+    public IReadOnlyList<(string LanguageId, string GrammarJson)> TextMateGrammars => _textMateGrammars;
 }
 
