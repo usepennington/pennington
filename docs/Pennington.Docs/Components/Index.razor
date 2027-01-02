@@ -4,25 +4,23 @@
 
 <PageTitle>Pennington</PageTitle>
 <HeadContent>
-    <meta name="description" content="Pennington is a static content engine for .NET. Markdown in, static site out, with search, RSS, sitemap, and an API reference generated from your XML docs. No Node, no npm. Just dotnet run." />
+    <meta name="description" content="Pennington is a static site generator for .NET, built on ASP.NET Core. Your docs are a project in the same solution as the code they describe. Markdown and Razor in, static HTML out, with no Node or npm." />
     @* This landing page is marketing HTML; the machine-readable home lives at /index.md. *@
     <link rel="alternate" type="text/markdown" href="/index.md" />
 </HeadContent>
 
 <section class="pt-8 pb-10 lg:pt-14 lg:pb-14">
-    <p class="text-xs font-display font-semibold tracking-widest uppercase text-primary-700 dark:text-primary-400 mb-5">A static content engine for .NET</p>
+    <p class="text-xs font-display font-semibold tracking-widest uppercase text-primary-700 dark:text-primary-400 mb-5">A static site generator for .NET</p>
     <h1 class="font-display text-4xl lg:text-6xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-[1.05] mb-6 text-balance">
-        A static site your .NET project deserves.<br />
-        <span class="text-accent-four-600 dark:text-accent-four-400">Without leaving the SDK.</span>
+        Documentation that lives in your solution.
     </h1>
     <p class="text-base lg:text-lg text-base-600 dark:text-base-400 max-w-2xl mb-8 leading-relaxed">
-        Markdown in, static site out. No Node, no npm, no bundler &mdash; just <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">dotnet run</code>.
-        Pennington ships content at the speed of your build.
+        Pennington is a static site generator built on ASP.NET Core. Your docs are a project in the same solution as the code they describe, built with the same SDK. Markdown and Razor go in, static HTML comes out, and there is no Node or npm to install.
     </p>
     <div class="flex flex-wrap items-center gap-3">
         <a href="xref:tutorials.getting-started.first-site"
            class="group inline-flex items-center gap-2 font-display font-semibold text-base bg-primary-600 hover:bg-primary-500 text-white rounded-xl px-6 py-3 shadow-lg shadow-primary-600/20 hover:shadow-primary-500/30 transition-all">
-            Get Started
+            Get started
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 transition-transform group-hover:translate-x-0.5">
                 <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"></path>
             </svg>
@@ -41,26 +39,170 @@
 <section class="pb-12 lg:pb-16">
     <PipelineHero />
     <p class="mt-5 text-sm font-display text-base-500 dark:text-base-400 text-center">
-        One ASP.NET server, two outputs &mdash; a live, hot-reloading site while you write, and the flat HTML you ship when you build. The <a href="xref:tutorials.getting-started.first-site" class="underline decoration-dotted underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400">getting-started tutorial</a> wires it up from <code class="font-mono text-xs">dotnet new web</code>.
+        The site is an ASP.NET Core app. <code class="font-mono text-xs">dotnet run</code> serves it with live reload, and <code class="font-mono text-xs">dotnet run -- build</code> writes the same pages out as static HTML.
     </p>
 </section>
 
-<section class="pb-12 lg:pb-16">
+<section class="pb-16 lg:pb-24">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12 items-start">
+        <div>
+            <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
+                A project next to the code it documents
+            </h2>
+            <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed mb-4">
+                A Pennington site is a web project with a <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">Program.cs</code> and a <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">Content</code> folder. Add it to the solution that holds your library, examples, and tests. It opens in the same IDE, builds in the same CI job, and is reviewed in the same pull request as the change it describes.
+            </p>
+            <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
+                Because the docs project sits in the repository and can reference your other projects, it can read them: code samples come from your source files, and the API reference comes from your assemblies and their XML docs.
+            </p>
+        </div>
+        <div aria-hidden="true" class="rounded-2xl bg-base-950 ring-1 ring-base-200 dark:ring-base-800 p-6 lg:p-7 font-mono text-sm overflow-x-auto">
+<pre class="text-base-400 leading-relaxed"><span class="text-base-200">MyLibrary.slnx</span>
+├─ src/
+│  └─ MyLibrary/
+├─ examples/
+│  └─ MyLibrary.Sample/
+├─ tests/
+│  └─ MyLibrary.Tests/
+└─ <span class="text-primary-300">docs/</span>
+   └─ <span class="text-primary-300">MyLibrary.Docs/</span>
+      ├─ <span class="text-base-200">Content/</span>
+      │  ├─ guides/
+      │  └─ reference/
+      ├─ <span class="text-base-200">MyLibrary.Docs.csproj</span>
+      └─ <span class="text-base-200">Program.cs</span></pre>
+        </div>
+    </div>
+</section>
+
+<section class="pb-16 lg:pb-24">
+    <div class="max-w-3xl mb-8">
+        <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
+            What it needs and what it produces
+        </h2>
+    </div>
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 px-6 lg:px-8 py-2 overflow-x-auto">
+        <table class="w-full text-sm lg:text-base">
+            <tbody>
+                @foreach (var (row, i) in _facts.Select((r, idx) => (r, idx)))
+                {
+                    <tr class="@(i == 0 ? "" : "border-t border-base-200 dark:border-base-800")">
+                        <th scope="row" class="text-left align-top font-display font-medium text-base-900 dark:text-base-100 py-3.5 pr-6 whitespace-nowrap w-44">@row.Label</th>
+                        <td class="align-top text-base-600 dark:text-base-400 py-3.5 leading-relaxed">@((MarkupString)row.Html)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="pb-16 lg:pb-24">
+    <div class="max-w-3xl mb-10">
+        <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
+            Docs that read your code
+        </h2>
+        <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
+            These three features depend on the docs project living beside the code.
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-6 lg:p-8 mb-6">
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <h3 class="font-display text-xl lg:text-2xl font-bold text-base-900 dark:text-base-50 mb-1.5">Code samples from source</h3>
+                <p class="text-sm text-base-600 dark:text-base-400">Point a code fence at a file, or at one type or member by name. The snippet is read from the repository on each build, so a rename or a changed signature shows up in the docs without anyone editing the page.</p>
+            </div>
+            <a href="xref:how-to.code-samples.focused-code-samples" class="hidden sm:inline-flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-accent-four-700 dark:text-accent-four-400 hover:underline whitespace-nowrap">
+                How-to
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"/></svg>
+            </a>
+        </div>
+        <div aria-hidden="true" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-base-950 p-5 font-mono text-sm overflow-x-auto">
+                <div class="text-xs font-display uppercase tracking-widest text-base-400 mb-3">writing.md</div>
+<pre class="text-base-200 text-xs leading-relaxed"><span class="text-base-400">```csharp:symbol,bodyonly</span>
+src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
+<span class="text-base-400">```</span></pre>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-0 overflow-hidden">
+                <div class="px-5 pt-4 pb-2">
+                    <div class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400">rendered</div>
+                </div>
+<pre class="px-5 pb-5 pt-2 font-mono text-xs leading-relaxed overflow-x-auto bg-base-50 dark:bg-base-950"><span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">IBlogContentService</span>, <span class="text-accent-three-700 dark:text-accent-three-300">BlogContentService</span>&gt;();
+<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">BlogHomeRouteGenerator</span>&gt;();
+<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">BlogArchiveRouteGenerator</span>&gt;();
+<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">TagRouteGenerator</span>&gt;();
+<span class="text-english-500 dark:text-english-400">// &hellip;</span>
+<span class="text-accent-four-700 dark:text-accent-four-300">return</span> <span class="text-accent-one-700 dark:text-accent-one-300">services</span>;</pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-6 lg:p-8 mb-6">
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <h3 class="font-display text-xl lg:text-2xl font-bold text-base-900 dark:text-base-50 mb-1.5">API reference from XML docs</h3>
+                <p class="text-sm text-base-600 dark:text-base-400">Reference the library from the docs project and register it in <code class="font-mono text-xs bg-base-100 dark:bg-base-800 px-1 rounded">Program.cs</code>. Pennington reads the compiled assembly and its XML documentation file and publishes a page per type under <code class="font-mono text-xs bg-base-100 dark:bg-base-800 px-1 rounded">/reference/api/</code>.</p>
+            </div>
+            <a href="xref:how-to.content-services.auto-api-reference" class="hidden sm:inline-flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-accent-four-700 dark:text-accent-four-400 hover:underline whitespace-nowrap">
+                How-to
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"/></svg>
+            </a>
+        </div>
+        <div aria-hidden="true" class="rounded-xl bg-base-950 p-5 font-mono text-sm overflow-x-auto">
+            <div class="text-xs font-display uppercase tracking-widest text-base-400 mb-3">Program.cs</div>
+<pre class="text-base-200 text-xs leading-relaxed">builder.Services.<span class="text-primary-300">AddApiMetadataFromCompiledAssembly</span>(opts =&gt;
+    opts.AssemblyFiles.Add(Path.Combine(AppContext.BaseDirectory, "MyLibrary.dll")));
+builder.Services.<span class="text-primary-300">AddApiReference</span>();</pre>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-6 lg:p-8">
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <h3 class="font-display text-xl lg:text-2xl font-bold text-base-900 dark:text-base-50 mb-1.5">Razor components in Markdown</h3>
+                <p class="text-sm text-base-600 dark:text-base-400">Write a Razor component in the docs project, or use one from a referenced project, and call it from a Markdown page. It renders to HTML on the server at build time.</p>
+            </div>
+            <a href="xref:tutorials.beyond-basics.custom-razor-component" class="hidden sm:inline-flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-accent-four-700 dark:text-accent-four-400 hover:underline whitespace-nowrap">
+                Tutorial
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"/></svg>
+            </a>
+        </div>
+        <div aria-hidden="true" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl bg-base-950 p-5 font-mono text-sm overflow-x-auto">
+                <div class="text-xs font-display uppercase tracking-widest text-base-400 mb-3">guide.md</div>
+<pre class="text-base-200 leading-relaxed"><span class="text-base-400">## API Status</span>
+
+The ingest endpoint is <span class="text-primary-300">&lt;Badge Variant="Warning"&gt;</span>beta<span class="text-primary-300">&lt;/Badge&gt;</span>.
+Read the <span class="text-primary-300">&lt;ApiLink Id="T:Ingest.Client" /&gt;</span>
+for the current shape.</pre>
+            </div>
+            <div class="rounded-xl bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
+                <div class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400 mb-3">rendered</div>
+                <h4 class="font-display text-lg font-bold text-base-900 dark:text-base-50 mb-3">API Status</h4>
+                <p class="text-sm text-base-700 dark:text-base-300 leading-relaxed">
+                    The ingest endpoint is
+                    <span class="inline-flex items-center rounded-md bg-accent-one-100 dark:bg-accent-one-900/40 px-2 py-0.5 text-xs font-display font-semibold text-accent-one-700 dark:text-accent-one-300 mx-0.5">beta</span>.
+                    Read the <span class="font-mono text-sm text-accent-four-700 dark:text-accent-four-400 underline decoration-dotted underline-offset-4">Ingest.Client</span> for the current shape.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="pb-16 lg:pb-24">
     <div class="rounded-2xl border border-base-200 dark:border-base-700/50 bg-base-50 dark:bg-base-900/50 p-6 lg:p-10">
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12">
             <div>
-                <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-one-700 dark:text-accent-one-400 mb-4">
-                    <span aria-hidden="true" class="mr-1">&mdash;</span> Quickstart
-                </p>
                 <h2 class="font-display text-3xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-4 text-balance">
-                    Add Pennington to an ASP.NET project.
+                    Add a docs project
                 </h2>
                 <p class="text-sm lg:text-base text-base-600 dark:text-base-400 leading-relaxed mb-6">
-                    Start from <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">dotnet new web</code>, add the package, and wire <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">AddPennington</code>. The tutorial walks every line.
+                    The <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">pennington-docs</code> template creates a docs site with sidebar navigation, search, and a starter page tree. Run these from your repository root, then add the new project to your solution. To wire Pennington into a plain <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">dotnet new web</code> project by hand, follow the tutorial.
                 </p>
                 <a href="xref:tutorials.getting-started.first-site"
                    class="group inline-flex items-center gap-2 font-display font-semibold text-sm text-base-700 dark:text-base-200 hover:text-primary-700 dark:hover:text-primary-400 rounded-xl px-5 py-2.5 ring-1 ring-base-300 dark:ring-base-700 hover:ring-primary-500 dark:hover:ring-primary-400 transition-colors">
-                    Walk through the full tutorial
+                    Read the tutorial
                     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4 transition-transform group-hover:translate-x-0.5">
                         <path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"></path>
                     </svg>
@@ -93,228 +235,19 @@
     </div>
 </section>
 
-<section class="pb-16 lg:pb-24 pt-4">
-    <div class="max-w-3xl">
-        <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-three-700 dark:text-accent-three-400 mb-4">
-            <span aria-hidden="true" class="mr-1">&mdash;</span> Familiar on purpose
-        </p>
-        <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
-            Pick up where your <span class="text-accent-four-600 dark:text-accent-four-400">dotnet</span> habits already are.
-        </h2>
-        <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
-            No new CLI to learn, no build tool to babysit. Open the solution, hit <kbd class="inline-flex items-center gap-1 font-mono text-xs bg-base-100 dark:bg-base-800 border border-base-200 dark:border-base-700 rounded px-1.5 py-0.5 text-base-700 dark:text-base-200">F5</kbd>, and you're shipping content.
-            Your layouts are Razor components. Your config is a C# record. Your deploy target is whatever you'd deploy an ASP.NET app to.
-        </p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <div class="flex items-center gap-2 font-display text-sm font-semibold text-base-900 dark:text-base-50 mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4 text-accent-three-600 dark:text-accent-three-400" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-                One .slnx
-            </div>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">Your docs are a project in the same solution. Add a <code class="font-mono text-xs bg-base-100 dark:bg-base-800 px-1 rounded">&lt;ProjectReference&gt;</code> to the code you document &mdash; samples and API reference come straight from the source.</p>
-        </div>
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <div class="flex items-center gap-2 font-display text-sm font-semibold text-base-900 dark:text-base-50 mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4 text-accent-three-600 dark:text-accent-three-400" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-                Config in C#
-            </div>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">A POCO with real types. IntelliSense, refactoring, and compile errors instead of silent YAML typos.</p>
-        </div>
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <div class="flex items-center gap-2 font-display text-sm font-semibold text-base-900 dark:text-base-50 mb-2">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-4 w-4 text-accent-three-600 dark:text-accent-three-400" fill="none" stroke="currentColor" stroke-width="1.75">
-                    <path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-                Live in dev. Flat in prod.
-            </div>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">Dev mode is a live ASP.NET app with hot reload. Build mode crawls its own routes and writes flat files. Same code, two outputs.</p>
-        </div>
-    </div>
-</section>
-
 <section class="pb-16 lg:pb-24">
     <div class="max-w-3xl mb-10">
-        <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-two-700 dark:text-accent-two-400 mb-4">
-            <span aria-hidden="true" class="mr-1">&mdash;</span> The dev loop
-        </p>
         <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
-            Edit. Save. See it.
+            Where to go next
         </h2>
         <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
-            Run <code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">dotnet run</code> once. Markdown, front matter, navigation, cross-references, and Razor components all hot-reload. The feedback loop is the one you already trust for web apps &mdash; pointed at your content.
-        </p>
-    </div>
-    <div aria-hidden="true" class="relative grid grid-cols-1 lg:grid-cols-2 gap-0 items-stretch rounded-2xl overflow-hidden ring-1 ring-base-200 dark:ring-base-800">
-        <div class="bg-base-950 p-6 lg:p-7 font-mono text-sm">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-display font-semibold tracking-widest uppercase text-base-400">Content/index.md</span>
-                <span class="text-xs text-base-400">saved &bull; just now</span>
-            </div>
-            <pre class="text-base-200 whitespace-pre-wrap leading-relaxed"><span class="text-base-400">---
-title: Release notes
-order: 1
----</span>
-
-## Shipping v1.2
-
-Now with <span class="text-primary-300">&lt;Badge Variant="Success"&gt;faster builds&lt;/Badge&gt;</span>
-and a rewritten navigation tree.</pre>
-        </div>
-        <div class="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 items-center justify-center h-10 w-10 rounded-full bg-primary-600 text-white shadow-lg shadow-primary-600/30 ring-4 ring-base-100 dark:ring-base-950" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.25">
-                <path d="M5 12h14m0 0l-5-5m5 5l-5 5" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-        </div>
-        <div class="bg-white dark:bg-base-900 p-6 lg:p-7 border-t lg:border-t-0 lg:border-l border-base-200 dark:border-base-800 flex flex-col">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-display font-semibold tracking-widest uppercase text-base-600 dark:text-base-400">localhost:5000</span>
-                <span class="inline-flex items-center gap-1.5 text-xs font-display text-accent-two-600 dark:text-accent-two-400">
-                    <span class="relative flex h-2 w-2">
-                        <span class="absolute inline-flex h-full w-full rounded-full bg-accent-two-500 opacity-75 animate-ping"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-accent-two-500"></span>
-                    </span>
-                    live
-                </span>
-            </div>
-            <h3 class="font-display text-xl font-bold text-base-900 dark:text-base-50 mb-3">Shipping v1.2</h3>
-            <p class="text-sm text-base-700 dark:text-base-300 leading-relaxed mb-6">
-                Now with
-                <span class="inline-flex items-center rounded-md bg-accent-two-100 dark:bg-accent-two-900/40 px-2 py-0.5 text-xs font-display font-semibold text-accent-two-700 dark:text-accent-two-300 mx-0.5">faster builds</span>
-                and a rewritten navigation tree.
-            </p>
-            <div class="mt-auto grid grid-cols-3 gap-3 pt-4 border-t border-base-200 dark:border-base-800">
-                <div>
-                    <p class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400 mb-1">Nav</p>
-                    <p class="text-xs text-base-600 dark:text-base-400">Tree rebuilt</p>
-                </div>
-                <div>
-                    <p class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400 mb-1">Search</p>
-                    <p class="text-xs text-base-600 dark:text-base-400">Index refreshed</p>
-                </div>
-                <div>
-                    <p class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400 mb-1">Xrefs</p>
-                    <p class="text-xs text-base-600 dark:text-base-400">Resolved</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="pb-16 lg:pb-24">
-    <div class="max-w-3xl mb-10">
-        <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-one-700 dark:text-accent-one-400 mb-4">
-            <span aria-hidden="true" class="mr-1">&mdash;</span> Content-first
-        </p>
-        <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
-            The shell stays out of your way.
-        </h2>
-        <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
-            Layout, navigation, search, dark mode &mdash; handled. Your attention belongs on the content: Razor components inside your markdown, syntax highlighting from the same grammars your editor uses, and an API reference generated from your assemblies&rsquo; XML docs.
-        </p>
-    </div>
-
-    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-6 lg:p-8 mb-6">
-        <div class="flex items-start justify-between gap-4 mb-5">
-            <div>
-                <h3 class="font-display text-xl lg:text-2xl font-bold text-base-900 dark:text-base-50 mb-1.5">Your components. In your markdown.</h3>
-                <p class="text-sm text-base-600 dark:text-base-400">Write a Razor component. Drop it in prose. Rendered at build time, no JS bundle required.</p>
-            </div>
-            <a href="xref:tutorials.beyond-basics.custom-razor-component" class="hidden sm:inline-flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-accent-four-700 dark:text-accent-four-400 hover:underline whitespace-nowrap">
-                Tutorial
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"/></svg>
-            </a>
-        </div>
-        <div aria-hidden="true" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="rounded-xl bg-base-950 p-5 font-mono text-sm overflow-x-auto">
-                <div class="text-xs font-display uppercase tracking-widest text-base-400 mb-3">guide.md</div>
-<pre class="text-base-200 leading-relaxed"><span class="text-base-400">## API Status</span>
-
-The ingest endpoint is <span class="text-primary-300">&lt;Badge Variant="Warning"&gt;</span>beta<span class="text-primary-300">&lt;/Badge&gt;</span>.
-Read the <span class="text-primary-300">&lt;ApiLink Id="T:Ingest.Client" /&gt;</span>
-for the current shape.</pre>
-            </div>
-            <div class="rounded-xl bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-5">
-                <div class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400 mb-3">rendered</div>
-                <h4 class="font-display text-lg font-bold text-base-900 dark:text-base-50 mb-3">API Status</h4>
-                <p class="text-sm text-base-700 dark:text-base-300 leading-relaxed">
-                    The ingest endpoint is
-                    <span class="inline-flex items-center rounded-md bg-accent-one-100 dark:bg-accent-one-900/40 px-2 py-0.5 text-xs font-display font-semibold text-accent-one-700 dark:text-accent-one-300 mx-0.5">beta</span>.
-                    Read the <span class="font-mono text-sm text-accent-four-700 dark:text-accent-four-400 underline decoration-dotted underline-offset-4">Ingest.Client</span> for the current shape.
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="rounded-2xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-6 lg:p-8">
-        <div class="flex items-start justify-between gap-4 mb-5">
-            <div>
-                <h3 class="font-display text-xl lg:text-2xl font-bold text-base-900 dark:text-base-50 mb-1.5">Pull real source into your docs.</h3>
-                <p class="text-sm text-base-600 dark:text-base-400">Point at a file &mdash; or a single method by name &mdash; and the real declaration is pulled straight from your repo at build time. The sample can&rsquo;t drift out of date, because it <em>is</em> the source.</p>
-            </div>
-            <a href="xref:explanation.rendering.highlighting" class="hidden sm:inline-flex shrink-0 items-center gap-1 font-display text-sm font-semibold text-accent-four-700 dark:text-accent-four-400 hover:underline whitespace-nowrap">
-                How it works
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-4 w-4"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m11.5 6.5 3 3.5m0 0-3 3.5m3-3.5h-9"/></svg>
-            </a>
-        </div>
-        <div aria-hidden="true" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="rounded-xl bg-base-950 p-5 font-mono text-sm overflow-x-auto">
-                <div class="text-xs font-display uppercase tracking-widest text-base-400 mb-3">writing.md</div>
-<pre class="text-base-200 text-xs leading-relaxed"><span class="text-base-400">```csharp:symbol,bodyonly</span>
-src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
-<span class="text-base-400">```</span></pre>
-            </div>
-            <div class="rounded-xl bg-white dark:bg-base-900 border border-base-200 dark:border-base-800 p-0 overflow-hidden">
-                <div class="px-5 pt-4 pb-2">
-                    <div class="text-xs font-display uppercase tracking-widest text-base-600 dark:text-base-400">rendered</div>
-                </div>
-<pre class="px-5 pb-5 pt-2 font-mono text-xs leading-relaxed overflow-x-auto bg-base-50 dark:bg-base-950"><span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">IBlogContentService</span>, <span class="text-accent-three-700 dark:text-accent-three-300">BlogContentService</span>&gt;();
-<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">BlogHomeRouteGenerator</span>&gt;();
-<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">BlogArchiveRouteGenerator</span>&gt;();
-<span class="text-accent-one-700 dark:text-accent-one-300">services</span>.<span class="text-accent-three-700 dark:text-accent-three-300">AddSingleton</span>&lt;<span class="text-accent-three-700 dark:text-accent-three-300">TagRouteGenerator</span>&gt;();
-<span class="text-english-500 dark:text-english-400">// &hellip;</span>
-<span class="text-accent-four-700 dark:text-accent-four-300">return</span> <span class="text-accent-one-700 dark:text-accent-one-300">services</span>;</pre>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <h4 class="font-display font-semibold text-base-900 dark:text-base-50 mb-1">Utility CSS, generated</h4>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">Write Tailwind-style classes in your Razor and markdown. MonorailCSS scans them and emits exactly the CSS you used &mdash; in C#, at build time. No Tailwind CLI, no PostCSS, no purge step.</p>
-        </div>
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <h4 class="font-display font-semibold text-base-900 dark:text-base-50 mb-1">Rich Markdown</h4>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">Tabbed code blocks, Mermaid, alerts, diff highlights, and focus lines. Shipped. Configurable.</p>
-        </div>
-        <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5">
-            <h4 class="font-display font-semibold text-base-900 dark:text-base-50 mb-1">All the bells and whistles</h4>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed">Search, RSS, sitemap, structured data, llms.txt, locale routing &mdash; all built in. Sensible defaults; reach for config only when you want it.</p>
-        </div>
-    </div>
-</section>
-
-<section class="pb-16 lg:pb-24">
-    <div class="max-w-3xl mb-10">
-        <p class="text-xs font-display font-semibold tracking-widest uppercase text-primary-700 dark:text-primary-400 mb-4">
-            <span aria-hidden="true" class="mr-1">&mdash;</span> Where to next
-        </p>
-        <h2 class="font-display text-3xl lg:text-4xl font-bold tracking-tight text-base-900 dark:text-base-50 leading-tight mb-5 text-balance">
-            Four doors in. Pick one.
-        </h2>
-        <p class="text-base lg:text-lg text-base-600 dark:text-base-400 leading-relaxed">
-            The docs are split by what you&rsquo;re trying to do: learn, solve, understand, or look something up.
+            The docs are organized by what you need from them.
         </p>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5 flex flex-col">
             <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-two-700 dark:text-accent-two-400 mb-3">Tutorials</p>
-            <h3 class="font-display text-lg font-semibold text-base-900 dark:text-base-50 mb-1.5">Build it alongside us.</h3>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Step through a working site, one piece at a time.</p>
+            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Build a working site step by step.</p>
             <ul class="space-y-2 text-sm font-display mt-auto">
                 <li>
                     <a href="xref:tutorials.getting-started.first-site" class="group inline-flex items-center gap-1.5 text-base-700 dark:text-base-200 hover:text-primary-700 dark:hover:text-primary-400 transition-colors">
@@ -338,8 +271,7 @@ src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
         </div>
         <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5 flex flex-col">
             <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-one-700 dark:text-accent-one-400 mb-3">How-to</p>
-            <h3 class="font-display text-lg font-semibold text-base-900 dark:text-base-50 mb-1.5">Solve one thing.</h3>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Short recipes to get unstuck and back to work.</p>
+            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Task-focused guides for a specific problem.</p>
             <ul class="space-y-2 text-sm font-display mt-auto">
                 <li>
                     <a href="xref:how-to.deployment.github-pages" class="group inline-flex items-center gap-1.5 text-base-700 dark:text-base-200 hover:text-primary-700 dark:hover:text-primary-400 transition-colors">
@@ -363,8 +295,7 @@ src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
         </div>
         <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5 flex flex-col">
             <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-three-700 dark:text-accent-three-400 mb-3">Explanation</p>
-            <h3 class="font-display text-lg font-semibold text-base-900 dark:text-base-50 mb-1.5">See how it fits together.</h3>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Context and reasoning behind the moving parts.</p>
+            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">How the pieces work and why they are built that way.</p>
             <ul class="space-y-2 text-sm font-display mt-auto">
                 <li>
                     <a href="xref:explanation.core.mental-model" class="group inline-flex items-center gap-1.5 text-base-700 dark:text-base-200 hover:text-primary-700 dark:hover:text-primary-400 transition-colors">
@@ -388,8 +319,7 @@ src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
         </div>
         <div class="rounded-xl border border-base-200 dark:border-base-800 bg-base-50 dark:bg-base-900/50 p-5 flex flex-col">
             <p class="text-xs font-display font-semibold tracking-widest uppercase text-accent-four-700 dark:text-accent-four-400 mb-3">Reference</p>
-            <h3 class="font-display text-lg font-semibold text-base-900 dark:text-base-50 mb-1.5">Look it up.</h3>
-            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">The dry, complete listings &mdash; for when you need a name.</p>
+            <p class="text-sm text-base-600 dark:text-base-400 leading-relaxed mb-5">Options, front matter keys, CLI flags, and the API.</p>
             <ul class="space-y-2 text-sm font-display mt-auto">
                 <li>
                     <a href="xref:reference.markdown.code-block-args" class="group inline-flex items-center gap-1.5 text-base-700 dark:text-base-200 hover:text-primary-700 dark:hover:text-primary-400 transition-colors">
@@ -415,18 +345,37 @@ src/BlogSiteServiceExtensions.cs &gt; BlogSiteServiceExtensions.AddBlogSite
 </section>
 
 @code {
+    private record Fact(string Label, string Html);
+
+    private const string Code = """<code class="font-mono text-sm bg-base-100 dark:bg-base-800 px-1.5 py-0.5 rounded">""";
+
+    private static readonly Fact[] _facts =
+    [
+        new("Install", "The .NET SDK. No Node, npm, or bundler."),
+        new("Project type", "An ASP.NET Core web project, added to your solution like any other."),
+        new("Content", "Markdown with YAML front matter, plus Razor pages and components."),
+        new("Layouts", "Razor components."),
+        new("Configuration", $"A C# options object in {Code}Program.cs</code>, checked by the compiler."),
+        new("Styling", "Utility classes, with the CSS generated in-process by MonorailCSS."),
+        new("Development", $"{Code}dotnet run</code> or F5. Pages reload when content changes."),
+        new("Build", $"{Code}dotnet run -- build</code> writes static HTML to an output folder."),
+        new("Hosting", "Any static file host, such as GitHub Pages or Cloudflare Pages."),
+        new("Included", "Search, navigation, RSS, sitemap, llms.txt, and locale routing. API reference and PDF output are optional packages."),
+        new("Client JavaScript", "A few small scripts for search and the theme toggle. No framework and no bundle step."),
+    ];
+
     private record QuickstartStep(string Number, string Title, string Command, string CommandHtml);
 
     private static readonly QuickstartStep[] _quickstartSteps =
     [
-        new("1", "Create an ASP.NET host",
-            "dotnet new web -n my-site",
-            """ dotnet new web -n <span class="text-primary-700 dark:text-primary-400">my-site</span>"""),
-        new("2", "Add the Pennington package",
-            "dotnet add package Pennington",
-            """ dotnet add package <span class="text-primary-700 dark:text-primary-400">Pennington</span>"""),
-        new("3", "Wire AddPennington, then run",
-            "cd my-site && dotnet run",
-            """ cd my-site &amp;&amp; <span class="text-primary-700 dark:text-primary-400">dotnet run</span>"""),
+        new("1", "Install the templates",
+            "dotnet new install Pennington.Templates",
+            """ dotnet new install <span class="text-primary-700 dark:text-primary-400">Pennington.Templates</span>"""),
+        new("2", "Create the docs project",
+            "dotnet new pennington-docs -o docs/MyLibrary.Docs",
+            """ dotnet new pennington-docs -o <span class="text-primary-700 dark:text-primary-400">docs/MyLibrary.Docs</span>"""),
+        new("3", "Run it",
+            "dotnet run --project docs/MyLibrary.Docs",
+            """ dotnet run --project <span class="text-primary-700 dark:text-primary-400">docs/MyLibrary.Docs</span>"""),
     ];
 }
