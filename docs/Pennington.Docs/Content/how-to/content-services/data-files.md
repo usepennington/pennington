@@ -114,4 +114,4 @@ The wrong-extension (`NotSupportedException`) and type-mismatch (`InvalidCastExc
 
 - Reference: <xref:reference.api.i-data-files> — `Get<T>`, `TryGet<T>`, and `Names` with the full exception list.
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service) — when each record needs its own route.
-- Background: [The content pipeline and union types](xref:explanation.core.content-pipeline) — why data files sit outside the route-producing pipeline.
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline) — why data files sit outside the route-producing pipeline.

@@ -88,5 +88,5 @@ It is opt-in: register it with `AddTreeSitter` and point `ContentRoot` at the ro
 - Build a bare host: <xref:tutorials.getting-started.first-site>
 - Scaffold a documentation site: <xref:tutorials.docsite.scaffold>
 - Understand why dev and build share one app: <xref:explanation.core.dev-vs-build>
-- Understand the content pipeline internals: <xref:explanation.core.content-pipeline>
+- Follow a page through the content pipeline: <xref:explanation.core.content-pipeline>
 - See what DocSite and BlogSite wire for you: <xref:explanation.positioning.docsite-positioning>

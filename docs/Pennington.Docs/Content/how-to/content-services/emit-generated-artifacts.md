@@ -63,4 +63,4 @@ Sitemap: /sitemap.xml
 
 - Reference: [Content pipeline interfaces](xref:reference.api.i-content-service)
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service)
-- Background: [The content pipeline and union types](xref:explanation.core.content-pipeline)
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline)

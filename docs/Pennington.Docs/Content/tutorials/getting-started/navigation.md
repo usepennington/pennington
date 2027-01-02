@@ -90,7 +90,7 @@ This component renders the menu from the content pipeline:
 examples/GettingStartedNavigationExample/Components/Layout/NavMenu.razor
 ```
 
-`CollectTocEntriesAsync` gathers a flat list — one `ContentTocItem` per page — from every content source. `BuildTreeAsync` is what gives it shape: it sorts entries by their `order:` value and nests them by folder, so `Content/guides/` becomes a **Guides** section. Passing the current URL makes the matching node come back with `IsSelected` set. For the full picture of how the tree is folded together, see [Navigation-tree construction](xref:explanation.routing.navigation-tree).
+`CollectTocEntriesAsync` gathers a flat list — one `ContentTocItem` per page — from every content source. `BuildTreeAsync` is what gives it shape: it sorts entries by their `order:` value and nests them by folder, so `Content/guides/` becomes a **Guides** section. Passing the current URL makes the matching node come back with `IsSelected` set. For the full picture of how the tree is folded together, see [Why the sidebar mirrors your folders](xref:explanation.routing.navigation-tree).
 
 </Step>
 </Steps>

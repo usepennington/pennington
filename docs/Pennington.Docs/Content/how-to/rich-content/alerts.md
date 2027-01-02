@@ -93,4 +93,4 @@ See <xref:reference.markdown.extensions> for the full kind-to-class table.
 - Reference: [Markdown extensions catalog](xref:reference.markdown.extensions) — the full list of non-CommonMark features including alerts and their emitted CSS classes
 - How-to: <xref:how-to.rich-content.diagrams> — Mermaid fences for when a callout is not the right shape
 - How-to: <xref:how-to.rich-content.ui-components-in-markdown> — `<Card>` or a custom component covers cases beyond the five built-in kinds
-- Background: [The content pipeline and union types](xref:explanation.core.content-pipeline) — where the Markdig pipeline (and the alert extension) sits in the render chain
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline) — where the Markdig pipeline (and the alert extension) sits in the render chain
