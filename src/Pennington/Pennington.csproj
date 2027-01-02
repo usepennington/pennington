@@ -16,6 +16,9 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="DeweySearch" />
+    <!-- Lifts Mdazor 0.2.0's transitive 10.0.15, which pulls a vulnerable Microsoft.Extensions.Validation (GHSA-rqwp-67g9-2w53).
+         NU1510 calls it redundant, but consumers without their own FrameworkReference do not prune it. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" NoWarn="NU1510" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
     <PackageReference Include="Testably.Abstractions" />
     <PackageReference Include="SharpYaml" />
