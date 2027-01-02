@@ -11,7 +11,7 @@ By the end of this tutorial a runnable ASP.NET project — `MyFirstPenningtonSit
 
 ## Prerequisites
 
-Pennington's published packages target .NET 10, so the stable .NET 10 SDK is all you need to build a site — no language-version flag. The .NET 11 SDK is an opt-in that only matters when you extend the pipeline yourself; [the SDK and the union shim](xref:explanation.positioning.sdk-and-the-union-shim) explains when that pays off.
+Pennington's published packages target .NET 10, so the stable .NET 10 SDK is all you need to build a site — no language-version flag. The .NET 11 SDK is an opt-in that only matters when you extend the pipeline yourself; [which SDK a Pennington site needs](xref:explanation.positioning.sdk-and-the-union-shim) explains when that pays off.
 
 - .NET 10 SDK installed
 - A terminal and a text editor or IDE
@@ -121,7 +121,7 @@ Update `Program.cs` to match the complete file below. `UsePennington` installs s
 examples/GettingStartedMinimalSiteExample/Program.cs
 ```
 
-This `MapGet` is deliberately minimal. `IPageResolver` collapses the discover → parse → render flow into one call; if you want to see the four-stage union pipeline it runs underneath, read [The content pipeline and union types](xref:explanation.core.content-pipeline). The next tutorial replaces this `MapGet` with a Blazor Server `@page` catch-all, the form a real Pennington app stays in.
+This `MapGet` is deliberately minimal. `IPageResolver` collapses the discover → parse → render flow into one call; to see the pipeline it runs underneath, read [How a page moves through the content pipeline](xref:explanation.core.content-pipeline). The next tutorial replaces this `MapGet` with a Blazor Server `@page` catch-all, the form a real Pennington app stays in.
 
 </Step>
 </Steps>

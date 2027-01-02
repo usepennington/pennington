@@ -81,4 +81,4 @@ Both resolve to an ordinary `<a href="/canonical/path">` at request and build ti
 
 - Reference: <xref:reference.api.output-options> — `BaseUrl` and the rest of the build-output surface.
 - Reference: <xref:reference.api.i-response-processor> — the response-stage rewriters and how they compose.
-- Background: <xref:explanation.routing.cross-references> — the two-phase uid resolver, ordering, and diagnostics.
+- Background: <xref:explanation.routing.cross-references> — why links go through a uid, and what happens when one does not resolve.

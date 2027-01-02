@@ -1,6 +1,6 @@
 ---
 title: "Dev mode and build mode share one code path"
-description: "Why the static build is a crawler against the same ASP.NET pipeline as dev, not a second renderer — keeping dev fidelity and publish output in lockstep."
+description: "Why the static build crawls the same ASP.NET app you run in development instead of using a second renderer, and what that means for your own middleware, endpoints, and startup code."
 sectionLabel: "Core Architecture"
 order: 3
 tags: [build, architecture, static-site, invariants]
@@ -53,29 +53,34 @@ flow:
 
 ### Dev serve: the ASP.NET host is the renderer
 
-Running `dotnet run` causes `RunOrBuildAsync` to detect the absence of a `build` argument and call `app.RunAsync()`. Every request that lands at `localhost:5000` flows through the full middleware stack: locale routing, live reload, `ResponseProcessingMiddleware` capturing and rewriting the body, Blazor SSR for any island components, and the Markdig extensions inside `MarkdownContentRenderer`. The rendered HTML that arrives in the browser is the pipeline output, unchanged.
+With no `build` argument, `dotnet run` starts the app on Kestrel like any other ASP.NET host. Every request that lands at `localhost:5000` flows through the full middleware stack: locale routing, markdown rendering, Razor components, and the response-processing stage that resolves links and composes the head.
 
 Nothing in this path is marked "dev-only." The diagnostic overlay and live-reload script injection are response processors ordered behind environment gates — not separate code paths. The renderer behind `localhost:5000` is the same renderer the build uses.
 
 ### Build mode: a crawler driving the same pipeline
 
-When the first argument is `build`, Pennington replaces Kestrel with an in-memory test host at service-registration time, then starts that host without a socket bind, a dev-cert prompt, or a port. The crawler dispatches requests straight into the same `RequestDelegate` Kestrel would have invoked in dev — there is no network round-trip, but every request runs the full pipeline.
+When the first argument is `build`, Pennington swaps Kestrel for an in-memory test server and starts the same app without binding a port or prompting for a dev certificate. The crawler dispatches requests straight into the request pipeline Kestrel would have invoked — there is no network round trip, but every request runs the full pipeline.
 
 URL discovery comes from two sources. Every registered `IContentService` exposes `DiscoverAsync`, which returns the set of content routes it knows about. The live `EndpointDataSource` covers `MapGet` handlers — `/styles.css`, `/sitemap.xml`, the per-locale `/search/{locale}/...` artifacts, and anything else the host has wired up explicitly. Each response is written to `OutputOptions.OutputDirectory` using the route's `OutputFile` mapping.
 
 The 404 page is a small special case: the crawler fetches a URL that no route matches, so the catch-all fallback fires and its output is written as `404.html`. The mechanism remains a GET against the same pipeline.
 
-### The shared pipeline
+### What the shared pipeline means for your site
 
-Because the build drives requests through the same pipeline, every cross-cutting system runs identically in both modes. `ResponseProcessingMiddleware` captures and rewrites bodies. `IHtmlResponseRewriter` resolves xref links and applies locale prefixes and the base URL. The [MonorailCSS](https://monorailcss.github.io/MonorailCss.Framework/) discovery pipeline scans loaded assemblies and watched source files at startup, so the class registry is already populated before the crawler starts; content-page GETs run first and `MapGet` GETs last as a separate ordering rule, ensuring `/styles.css` and other generated endpoints see a fully-warm system.
+Because the build drives requests through the same pipeline, dev and build cannot drift apart. The pipeline that produced `localhost:5000/foo` is the pipeline that produced `output/foo/index.html`. A feature that works in dev works in build, and one that breaks in build would have broken in dev first.
 
-The consequence is that dev and build cannot drift apart. The pipeline that produced `localhost:5000/foo` is the pipeline that produced `output/foo/index.html`. A feature that works in dev works in build, and one that breaks in build would have broken in dev first.
+The same fact has practical consequences for code you add to the host:
+
+- **Your middleware and response processors run in the build.** Anything registered in `Program.cs` sees every crawled request, so a custom rewriter or header applies to the published HTML with no build-specific wiring.
+- **Your `MapGet` endpoints become files.** The crawler requests the host's mapped GET endpoints alongside the content routes, which is how `/styles.css` and `/sitemap.xml` reach the output directory — and how a JSON route or generated feed of your own does too.
+- **Pages are fetched before endpoints.** Content pages are requested first and mapped endpoints last, so an endpoint whose output depends on what was rendered — the stylesheet, which contains only the classes the pages used — sees the whole site.
+- **The app has to start.** A build is a real host startup. Configuration, secrets, or services the app needs in order to boot are needed in CI as well; anything that should not run during a one-shot build has to be gated on the run mode.
 
 ### Why not a separate renderer?
 
-The alternative — a pure in-process renderer that drives Markdig directly, writes files, skips the request pipeline entirely — is faster for small sites and simpler to maintain if the feature set never grows. The tradeoff is that every capability built on top of ASP.NET would have to be reimplemented for the offline path. Locale middleware, response processors, Blazor SSR for islands, the per-locale search artifacts, the diagnostic-header transport — each would require a second implementation. Each new feature becomes two edits and two chances for the implementations to diverge.
+The alternative — a pure in-process renderer that drives Markdig directly, writes files, skips the request pipeline entirely — is faster for small sites and simpler to maintain if the feature set never grows. The tradeoff is that every capability built on top of ASP.NET would have to be reimplemented for the offline path. Each new feature becomes two edits and two chances for the implementations to diverge.
 
-Build mode does add a fixed cost per page — routing and the middleware stack run on every URL rather than being bypassed — but with no socket round-trip that cost is a thin slice of each page's render time and stays flat as the site grows. The in-memory `BuildHtmlCache` further collapses the disk-write, search-index, and llms.txt passes to one render per URL. The cost of maintaining a second renderer, by contrast, grows with every feature added. Pennington accepts the per-request overhead to avoid it.
+Build mode does add a fixed cost per page — routing and the middleware stack run on every URL rather than being bypassed — but with no socket round-trip that cost is a thin slice of each page's render time and stays flat as the site grows. Each URL is rendered once, and the search index and llms.txt are derived from that same render rather than from extra passes. The cost of maintaining a second renderer, by contrast, grows with every feature added. Pennington accepts the per-request overhead to avoid it.
 
 ## Further reading
 

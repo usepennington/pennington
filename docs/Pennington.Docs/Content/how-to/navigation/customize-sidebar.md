@@ -111,4 +111,4 @@ A page with `redirectUrl:` is also omitted from the sidebar.
 - Reference: [Folder sidecar (`_meta.yml`)](xref:reference.front-matter.folder-sidecar)
 - Reference: [Front matter key reference](xref:reference.front-matter.keys)
 - Reference: [Navigation UI components](xref:reference.ui.navigation)
-- Background: [How the sidebar is built](xref:explanation.routing.navigation-tree)
+- Background: [Why the sidebar mirrors your folders](xref:explanation.routing.navigation-tree)

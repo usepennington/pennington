@@ -1,13 +1,13 @@
 ---
 title: "SPA navigation through region swaps"
-description: "Why Pennington's SPA fetches the canonical HTML page and swaps marked regions — reusing the server render and its rewriters instead of a parallel JSON envelope."
+description: "How in-site navigation swaps marked regions of the server-rendered page, what stays in place across a navigation, and how your own layout and scripts take part."
 sectionLabel: "SPA"
 order: 1
 tags: [spa, navigation, regions, hydration]
 uid: explanation.spa.islands
 ---
 
-DocSite ships a small SPA navigation engine — in-site clicks fetch the canonical URL, parse the response, swap marked regions, and merge head metadata. The design question this page answers: why fetch the same URL the address bar shows and parse it client-side, instead of round-tripping a small JSON envelope or letting the browser do a full reload?
+DocSite ships a small SPA navigation engine: an in-site click fetches the destination page, swaps the marked regions into the current document, and merges the head, without a full reload. This page explains how that works and what it means for a site you customize — which parts of a layout update, which keep their state, and why a script that ran on first load needs to run again after a navigation.
 
 ## Context
 
@@ -59,21 +59,23 @@ Leaving the element outside `data-spa-region` is the answer. The engine never qu
 
 The `spa:commit` event is the extension point. It fires after each navigation with `detail.doc` — the parsed `Document` of the destination, the same HTML the server would have rendered for that URL. Consumers read the destination's chrome out of `doc`, copy whatever state actually changed onto the live nodes, and let the server-rendered destination stay authoritative. Active-state flags, the active-area pill, anything the server already computes — gets patched in place rather than re-derived on the client. The DocSite uses this to keep the sidebar's `data-current` flags in sync without ever rebuilding the tree.
 
+The same event is where your own scripts re-attach. Swapped regions contain new DOM nodes, so a listener bound on first load is gone after a navigation, and `DOMContentLoaded` does not fire again. Initialize on first load and again on every `spa:commit` — <xref:how-to.rich-content.client-side-widget> shows the pattern.
+
 ### Head merging
 
 The `<head>` of the parsed response is authoritative for everything page-specific. The client sets the title from the destination, then reconciles the rest with one generic sweep — it removes every `data-head` element from the live head and clones every `data-head` element out of the fetched document, so any tag the server marks survives navigation without a per-tag allowlist to maintain. [The head subsystem](xref:explanation.core.head-subsystem) owns that attribute and the server-side composition behind it. Stylesheet `<link>` elements are merged by href — any new ones append to the head before the region swap so the browser has the rules ready when the new content paints. A stylesheet tagged `data-spa-reload` re-fetches with a cache buster on every navigation, the opt-in workaround for JIT stylesheets like [MonorailCSS](https://monorailcss.github.io/MonorailCss.Framework/) in dev where the URL stays constant but the contents diverge per page; the attribute is documented in <xref:reference.spa.attributes>.
 
 ### Synchronous swap, no animation
 
-The round trip is small but not instant. View-transition wrappers (`document.startViewTransition` with a short cross-fade) and per-region skeleton placeholders were both on the table during the design and rejected. Both layers introduce more visible motion than they mask: the cross-fade is a flash for the eye to notice, and a skeleton replaces real content with shimmer the moment the network takes longer than a tick. The engine waits instead — old content stays on screen while the fetch runs — and the swap, scroll reset, and head update all execute in one synchronous block so the browser paints the new page as a single frame. Hover-prefetch hides the wait for the cases where it would otherwise be felt.
+The round trip is small but not instant. The engine deliberately uses neither view transitions (`document.startViewTransition` with a short cross-fade) nor per-region skeleton placeholders. Both introduce more visible motion than they mask: the cross-fade is a flash for the eye to notice, and a skeleton replaces real content with shimmer the moment the network takes longer than a tick. The engine waits instead — old content stays on screen while the fetch runs — and the swap, scroll reset, and head update all execute in one synchronous block so the browser paints the new page as a single frame. Hover-prefetch hides the wait for the cases where it would otherwise be felt.
 
 A top-of-viewport progress bar handles the unusual case where the response takes longer than the engine's silent threshold — a cold cache, a slow CDN edge. It only shows after the threshold elapses, so fast navigations never see it.
 
 ### Why one render path
 
-A second rendering path — the JSON-envelope approach an earlier version of this engine used — looked appealing at first: a small payload, a typed metadata header, no head parsing. In practice it carved a permanent fork down the middle of the codebase. Locale rewriting did not apply to JSON responses unless re-implemented. Per-island parameter dictionaries duplicated whatever the page's Razor render already built. Active-state nav, breadcrumbs in the sidebar, language-switcher hrefs — anything outside the swapped region went stale, and consumers patched it back up with one-off client-side JavaScript. Each new HTML rewriter had to be applied twice, or quietly skipped on SPA navigation.
+The alternative is a dedicated navigation endpoint that returns a small JSON payload — the new body plus some metadata. It is appealing: less to download, no head parsing. It also forks the site in two. Locale and base-URL rewriting would have to be re-implemented for the JSON response. Anything outside the swapped region — active nav state, language-switcher links — would have no server-rendered source to copy from. And every HTML rewriter you add would have to be applied twice, or would quietly not apply to navigations.
 
-The single-path approach trades some payload size for the elimination of all of that. The full HTML response gzips to within a few KB of the JSON envelope it replaced, and the prefetch-on-hover path hides whatever cost remains.
+Fetching the real page trades some payload size for the elimination of all of that: whatever a fresh-tab visit to the URL would show is, by construction, what navigation shows. The full HTML response gzips to within a few KB of an equivalent JSON envelope, and prefetch-on-hover hides whatever cost remains.
 
 ## Further reading
 

@@ -131,4 +131,4 @@ The job that this trigger runs — checkout, `setup-dotnet`, `dotnet run -- buil
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service) — the base `IContentService` shape this guide builds on.
 - How-to: [Publish a custom feed from a content service](xref:how-to.feeds.custom-feed) — the DI lifetimes for a *file-backed* service, and the stale-cache trap.
 - How-to: [Publish a sitemap](xref:how-to.feeds.sitemap) — what the sitemap includes and excludes.
-- Background: [Why ContentSource is a union](xref:explanation.core.content-source) — what `EndpointSource` means and why its pages are still listed in the sitemap.
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline) — what `EndpointSource` means and why its pages are still listed in the sitemap.

@@ -49,5 +49,5 @@ The `Reference` folder appears in the sidebar with that title, and `/reference/l
 
 ## See also
 
-- Background: [Navigation-tree construction](xref:explanation.routing.navigation-tree) — how `_meta.yml` interacts with `HierarchyParts` and per-page `order:`.
+- Background: [Why the sidebar mirrors your folders](xref:explanation.routing.navigation-tree) — how `_meta.yml` interacts with per-page `order:`.
 - Related reference: [Front-matter keys](xref:reference.front-matter.keys) — per-page YAML keys including `order:`.

@@ -1,23 +1,21 @@
 ---
 title: "The head subsystem"
-description: "Why everything that writes to the document head — title, canonical, JSON-LD, OpenGraph, alternates, Standard Site links — funnels through one typed model, one rewriter that finalizes it, and a shared `data-head` attribute."
+description: "How the title, canonical link, JSON-LD, OpenGraph tags, and your own head tags are combined into one document head — who wins when two writers set the same tag, and when to write a contributor instead of a HeadContent block."
 uid: explanation.core.head-subsystem
 order: 6
 sectionLabel: "Core Architecture"
 tags: [head, contributors, response-processing, spa]
 ---
 
-A surprising number of concerns want to write into the document `<head>`: the title and description, the canonical link, schema.org JSON-LD, OpenGraph and Twitter card meta, RSS and llms.txt alternates, `hreflang` locale alternates, the dev-host meta that live reload reads, and the Standard Site verification links. Why does Pennington route all of them through a single `IHeadContributor` extension point instead of letting each one emit its own markup where it already lives?
+A surprising number of things want to write into the document `<head>`: the title and description, the canonical link, schema.org JSON-LD, OpenGraph and Twitter card meta, RSS and llms.txt alternates, `hreflang` locale alternates, and whatever your own site adds — analytics, verification tags, preloads. Pennington composes all of them in one place. This page explains the rules of that composition, because they answer the practical questions: which tag wins when a page and a site default both set `og:image`, why a tag you added survives client-side navigation, and whether a new tag belongs in a `<HeadContent>` block or an `IHeadContributor`.
 
-## Context
+## The problem with independent writers
 
-The naive approach needs no subsystem at all: let each concern emit its own head markup wherever it already lives. Some tags are literal markup in a template's `App.razor` head; the canonical link and JSON-LD ride in head-scoped `IHtmlResponseRewriter`s; per-page meta lives in Razor `<HeadContent>` blocks. Each writer is reasonable on its own.
-
-They stop being reasonable together. All of them target the same small region of the document, and nothing coordinates them — so tags duplicate, their relative order is left to hand-picked integers that share no scale, and the client, which reconciles the head in JavaScript on every [SPA navigation](xref:explanation.spa.islands) rather than reloading, needs some way to know which tags to carry across a swap. The closing section returns to these failures once the mechanism that fixes each is in view; the rest of this page builds that mechanism.
+Without coordination, each concern emits its own markup wherever it happens to live — literal tags in `App.razor`, per-page `<HeadContent>` blocks, a rewriter here and there. Each is reasonable alone. Together they target the same small region of the document with nothing arbitrating between them: two writers setting `og:image` produce two tags, precedence between a page tag and a site default depends on markup order, and the client — which reconciles the head in JavaScript on every [SPA navigation](xref:explanation.spa.islands) instead of reloading — has no way to know which tags to carry across.
 
 ## How it works
 
-The subsystem has four parts: a typed data model, the `IHeadContributor` extension point, a single rewriter that finalizes the head, and a `data-head` attribute that ties the server and client halves together.
+Four parts fix that: a typed model that gives each tag an identity, the `IHeadContributor` extension point, a single step that finalizes the head, and a `data-head` attribute that ties the server and client halves together.
 
 ```beck
 type: architecture
@@ -51,7 +49,7 @@ src/Pennington/Head/HeadBuilder.cs > HeadBuilder
 
 ### The contributor extension point
 
-A contributor is an ordered, gated unit — the same form as the `IHtmlResponseRewriter` it often replaces.
+A contributor is a small class with an order and a gate: it decides per request whether it applies, then adds tags to the builder.
 
 ```csharp:symbol
 src/Pennington/Head/IHeadContributor.cs > IHeadContributor
@@ -63,38 +61,30 @@ src/Pennington/Head/IHeadContributor.cs > IHeadContributor
 src/Pennington/Head/HeadOrder.cs > HeadOrder
 ```
 
-A page-OpenGraph contributor at `Page` (40) and a site-default contributor at `Site` (60) can both try to set `og:image`; the page wins because it ran first, and the site default steps aside through the same dedup that would have collapsed two identical tags. The bands encode the precedence relationship that the old hand-picked integers only implied.
+A page-OpenGraph contributor at `Page` (40) and a site-default contributor at `Site` (60) can both try to set `og:image`; the page wins because it ran first, and the site default steps aside through the same dedup that would have collapsed two identical tags.
 
-### The composition rewriter
+### One place the head is finalized
 
-A single rewriter, `HeadCompositionHtmlRewriter`, is the only place head tags are finalized. It runs inside the shared AngleSharp pass described in [the response-processing explanation](xref:explanation.core.response-processing) — so composing the entire head costs no extra parse or serialize, just another mutation of the already-parsed document.
+A single HTML rewriter, `HeadCompositionHtmlRewriter`, finalizes the head as the response is written. It runs every registered contributor whose `ShouldContribute` returns true, lowest order first, into one `HeadBuilder`, then reconciles the result into the document. Tags whose keys the page already authored are left untouched — contributors fill gaps, they do not overwrite page intent.
 
-Its order matters here for a subtle reason. It sits between locale rewriting and base-URL prefixing in the [shared rewriter chain](xref:explanation.core.response-processing), so any root-relative `href` a contributor emits — an asset, an alternate link — gets sub-path prefixed by the base-URL rewriter exactly as literal head markup would. A contributor never has to know the deployment base URL; it emits `/rss.xml` and the downstream rewriter handles the rest. That slot is the rewriter's own `Order`:
-
-```csharp:symbol
-src/Pennington/Head/HeadCompositionHtmlRewriter.cs > HeadCompositionHtmlRewriter.Order
-```
-
-The rewriter does two things in sequence. First it composes: it runs every registered contributor whose `ShouldContribute` returns true, lowest order first, into one `HeadBuilder`, then reconciles the built tags into the document head. Tags whose keys a page already authored are left untouched — contributors fill gaps, they do not overwrite page intent. Second, it normalizes what the page authored itself.
+Where it sits among the other rewriters has one consequence worth knowing: it runs before the base URL is applied. A contributor emits a root-relative `href` such as `/rss.xml` and never needs to know the deployment sub-path; the base-URL rewriter prefixes it exactly as it would literal markup. [The response-processing explanation](xref:explanation.core.response-processing) covers that ordering.
 
 ### The data-head attribute
 
-Every finalized head element — whether a contributor emitted it or a page authored it — carries a `data-head` attribute. That one attribute drives both halves of the system. Server-side, it marks which elements the reconciler owns. Client-side, it collapses the old allowlist into one generic sweep: on a soft navigation, remove every `[data-head]` element and clone every `[data-head]` element from the fetched document. Every future head tag survives navigation automatically, because surviving is now a property of the attribute, not of a list someone has to remember to update.
+Every finalized head element — whether a contributor emitted it or a page authored it — carries a `data-head` attribute. That one attribute drives both halves of the system. Server-side, it marks which elements the reconciler owns. Client-side, it reduces navigation to one generic sweep: on a soft navigation, remove every `[data-head]` element and clone every `[data-head]` element from the fetched document. A head tag you add survives navigation automatically, with no client-side list to update.
 
-This is also why page authoring keeps working. A page that writes `<PageTitle>` or a `<HeadContent>` block still renders through Blazor's `HeadOutlet`; the rewriter's normalization step pulls those rendered tags into the same model, stamps them, and dedups them against contributor output — with page authorship winning on a key collision. Markup the engine does not recognize passes through as a `RawTag`, untouched. So `<HeadContent>` does not compete with the contributors; it is one more input feeding the same model.
+This is also why page authoring keeps working. A page that writes `<PageTitle>` or a `<HeadContent>` block still renders through Blazor's `HeadOutlet`; the rewriter pulls those rendered tags into the same model, stamps them, and dedups them against contributor output — with page authorship winning on a key collision. Markup the engine does not recognize passes through as a `RawTag`, untouched. So `<HeadContent>` does not compete with the contributors; it is one more input feeding the same model.
 
-### The deliberate exception
+### What stays literal markup
 
-Two things stay as literal markup on purpose: the theme-bootstrap inline `<script>` and the stylesheet link. Both are about avoiding a flash. The theme script must run before first paint to apply dark mode, so it cannot wait for a rewriter that runs after the document is built; the stylesheet stays put because the SPA's stylesheet sync deliberately never removes an existing sheet (removing and re-adding it flashes the unstyled page). The subsystem owns meta and discovery tags — the things whose ordering and dedup were the actual problem — and leaves the two pre-paint assets where they have to be.
+Two things stay as literal markup on purpose: the theme-bootstrap inline `<script>` and the stylesheet link. Both are about avoiding a flash. The theme script must run before first paint to apply dark mode, so it cannot wait for a rewriter that runs after the document is built; the stylesheet stays put because the SPA's stylesheet sync deliberately never removes an existing sheet (removing and re-adding it flashes the unstyled page). If you replace the layout, keep both as literal markup in your own `App.razor` for the same reason.
 
-## Why one subsystem rather than leaving writers where they lived
+## Contributor or `<HeadContent>`?
 
-The alternative — every concern emits its own head markup at the site it already occupies — is what the codebase had, and it failed in three specific ways the consolidation fixes. Dedup had no home, so two writers targeting `og:image` produced two tags. Ordering lived in scattered integers and template line numbers with no shared scale, so precedence between a page tag and a site default was implicit and fragile. And client reconciliation depended on a hand-maintained list, so the cost of adding a head tag included a second, easy-to-forget edit in JavaScript.
-
-The typed model gives dedup a key to work on, the single rewriter gives ordering one scale and one finalization point, and the `data-head` attribute gives the client a rule instead of a list. The price is indirection: a tag that used to be three lines of Razor is now a small class registered in DI. For a one-off tag on a single page that price is real, which is why `<HeadContent>` still works and is still the right tool for genuinely page-local markup. For anything cross-cutting — anything that needs to dedup, order against other writers, or survive navigation — a contributor is worth the indirection.
+The price of all this is indirection: a tag that could be three lines of Razor becomes a small class registered in DI. For a one-off tag on a single page that price is not worth paying, which is why `<HeadContent>` still works and is still the right tool for page-local markup. For anything cross-cutting — a tag that should appear on many pages, needs to yield to a page-level override, or has to coexist with the built-in canonical, OpenGraph, and JSON-LD tags — a contributor is worth the indirection.
 
 ## Further reading
 
 - How-to: [Add tags to the document head](xref:how-to.response-pipeline.head-contributor) — write and register an `IHeadContributor`.
-- Related explanation: [The response-processing pipeline](xref:explanation.core.response-processing) — the shared AngleSharp pass the rewriter runs inside.
+- Related explanation: [The response-processing pipeline](xref:explanation.core.response-processing) — the rewriter chain the head is composed in.
 - Related explanation: [SPA navigation through region swaps](xref:explanation.spa.islands) — why the head needs client-side reconciliation at all.

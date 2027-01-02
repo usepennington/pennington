@@ -1,13 +1,15 @@
 ---
 title: "Hot reload and file watching"
-description: "Why Pennington ships its own file watcher and WebSocket reload channel, and how the dev-only script is kept out of published builds."
+description: "Why content edits reload the browser without restarting the app, how that relates to dotnet watch, and how a service of your own joins the reload cycle."
 sectionLabel: "Developer Experience"
 order: 1
 tags: [live-reload, file-watching, dev-loop, websockets]
 uid: explanation.dev-experience.hot-reload
 ---
 
-Content files — `.md` sources, front matter, images, assets tracked under a source's `ContentPath` — are not part of the .NET compilation. Restarting the host for every markdown typo would tear down Kestrel and throw away the expensive in-memory caches that make the second request fast. Pennington instead watches content in process and reloads only the browser: an in-process file watcher, services that discard and rebuild their derived caches on change, and a debounced WebSocket channel through which the browser is told to reload. WebSocket also makes server restarts easy to detect on the client — the socket closes and reconnects, and the browser reloads — without the careful `onerror` plumbing SSE would need for the same signal. Polling, the third alternative, adds latency under load and noise under idle.
+Save a markdown file while the site is running and the browser refreshes with the change, without the app restarting. This page explains what is happening, how it relates to `dotnet watch`, and how a service of your own — one that caches something derived from content — takes part.
+
+Content files — markdown, front matter, images, `_meta.yml`, data files — are not part of the .NET compilation, so the tools that watch compiled code do not see them. Restarting the host for every typo would also throw away the in-memory caches that make the second request fast. Pennington instead watches content in process: services that derive state from content drop and rebuild it on change, and the browser is told to reload over a WebSocket.
 
 ## How it works
 
@@ -32,7 +34,7 @@ messages:
 
 ### Watching content directories
 
-A service tells the engine which directories to watch by declaring `WatchScopes` — the public contract through which every file-reactive service registers its content roots. Creates, deletes, and renames count as changes, not just edits in place, so a new markdown file or a deleted asset reloads the same way a save does. The watcher behaves consistently across Windows and WSL, the two platforms most contributors run, so the dev loop feels the same on either.
+A service tells the engine which directories to watch by declaring `WatchScopes` — the public contract through which every file-reactive service registers its content roots. Creates, deletes, and renames count as changes, not just edits in place, so a new markdown file or a deleted asset reloads the same way a save does.
 
 ### The `IFileWatchAware` contract
 
@@ -48,11 +50,11 @@ This is the extension point you reach for when your own service caches something
 
 ### Script injection and reconnection
 
-`LiveReloadScriptProcessor` injects an inline script before the closing `</body>` that opens a WebSocket to `/__pennington/reload`, reloads when a reload message arrives, and reloads on reconnect so a host restart refreshes the browser without waiting for a file change. Guards that keep it from firing mid-navigation or before the response pipeline settles are tuning details, not knobs a consumer sets.
+`LiveReloadScriptProcessor` injects an inline script before the closing `</body>` that opens a WebSocket to `/__pennington/reload`, reloads when a reload message arrives, and reloads on reconnect so a host restart refreshes the browser without waiting for a file change.
 
-### Build-mode gating
+### Nothing ships in the build
 
-Both `LiveReloadScriptProcessor` and `UseLiveReload` check `PenningtonCli.Current.IsHeadlessOneShot` — true for any headless one-shot run, which covers `build` and `diag` alike, not just the `build` verb. When it is true, the processor's `ShouldProcess` returns `false` and the middleware skips endpoint registration entirely. This means the `OutputGenerationService` crawler sees clean HTML with no script and no WebSocket endpoint: no publish-time stripping step, no build configuration to set, and no dev-only flag to forget.
+Live reload is switched off for any one-shot run — `build` and `diag` alike. The script is not injected and the WebSocket endpoint is not registered, so the static build writes clean HTML: there is no publish-time stripping step, no build configuration to set, and no dev-only flag to forget.
 
 ## Relation to `dotnet watch` and .NET Hot Reload
 

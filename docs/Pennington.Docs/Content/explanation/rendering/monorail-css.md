@@ -1,6 +1,6 @@
 ---
 title: "MonorailCSS integration"
-description: "Why Pennington discovers CSS classes by scanning compiled assemblies and watched source files instead of pre-building a static stylesheet."
+description: "How Pennington produces a utility-CSS stylesheet with no npm build step, why a class has to appear as a literal to be found, and how the color schemes are derived."
 uid: explanation.rendering.monorail-css
 order: 1
 sectionLabel: "Rendering and Theming"
@@ -23,11 +23,15 @@ Pennington uses the `MonorailCss.Discovery` package. Discovery force-loads every
 
 Because the scan reads compiled IL rather than source text, every `class="bg-primary-500"` literal in a Razor component, every string constant in a C# helper, and every utility token in `Pennington.UI`'s shipped components participates without any per-project glob configuration. In development, Discovery also watches the source files behind the loaded assemblies and re-scans on edits, so a new utility added to a `.razor` or `.cs` file shows up on the next `/styles.css` fetch. If a `wwwroot/app.css` is present, Discovery treats it as the source CSS prefix.
 
+### Classes have to be literals
+
+Discovery finds a class by seeing it written out. `class="bg-primary-500"` in a Razor file or a string constant in C# is found; a name assembled at runtime — `$"bg-{color}-500"` — never exists as a literal anywhere, so no rule is generated for it and the element renders unstyled. This is the same constraint Tailwind has, and the fix is the same: write every variant out in full and choose between the complete strings, for example with a `switch` that returns `"bg-red-500"` or `"bg-green-500"`.
+
 ### The stylesheet generates on demand, every request
 
 `UseMonorailCss` maps a `GET /styles.css` endpoint that calls `MonorailCssService.GetStyleSheet()`. Each hit builds a fresh `CssFramework` from the current `MonorailCssOptions`, runs it over `IClassRegistry.GetClasses()`, and prepends Pennington's content-visibility preamble plus any configured `ExtraStyles`. The per-call rebuild is what lets hot-reload edits to `CustomCssFrameworkSettings` or theme tokens flow into the next stylesheet without restarting the process.
 
-Pennington is a static content engine: the build is one-shot and the dev server is the only other consumer, so per-call regeneration is cheap enough to make caching unnecessary. The first page load primes the registry with whatever classes that page emits; the browser then fetches `/styles.css` and gets a stylesheet generated from the current class set. A subsequent navigation that introduces a new class is reflected on the very next stylesheet fetch.
+Regenerating per request is affordable because the only consumers are the dev server and a one-shot build. The first page load primes the registry with whatever classes that page emits; the browser then fetches `/styles.css` and gets a stylesheet generated from the current class set. A subsequent navigation that introduces a new class is reflected on the very next stylesheet fetch.
 
 A static build leans on the same ordering. The build fetches every HTML page first — priming the registry with every class the rendered site actually emits — and fetches `/styles.css` last, after all that markup has run through the pipeline. So the `styles.css` written to the output directory is a single tree-shaken file: exactly the utilities the site uses, nothing more, generated once and served as a plain static asset with no runtime regeneration in production.
 

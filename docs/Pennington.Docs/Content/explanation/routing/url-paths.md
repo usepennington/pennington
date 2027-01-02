@@ -1,49 +1,44 @@
 ---
 title: "URL paths and content routes"
-description: "Why Pennington models URLs and filesystem paths as value-type records and why ContentRoute separates canonical identity from output location."
+description: "What UrlPath, FilePath, and ContentRoute are for, why a route keeps its canonical URL separate from its output file, and the one rule that keeps links correct under locales and sub-path deployments."
 uid: explanation.routing.url-paths
 order: 1
 sectionLabel: "Routing and Navigation"
 tags: [routing, value-types, urls, canonical]
 ---
 
-Why does Pennington wrap paths in `UrlPath` and `FilePath` records and track a separate canonical path and output file on every route, rather than passing strings around the way most static site generators do?
+Authoring markdown never requires touching a `UrlPath` or a `ContentRoute`. You meet them when you extend the engine — a custom content service that reports routes, an HTML rewriter that edits links, a feed that lists pages. This page explains what the types are for and the rule they exist to protect: write root-relative canonical paths, and let the engine add everything else.
 
-## Context
+## Paths are typed, not strings
 
-The hard bugs in a content engine are almost never in the Markdown parser. They cluster at the points where one kind of path turns into another: where a URL becomes a file path, where a file path becomes a URL, where one URL is rewritten into another — locale prefix applied, base URL prepended, canonical link emitted, sitemap entry assembled. Each of those points is a place where the wrong kind of string silently passes through and the error surfaces somewhere completely unrelated.
+The hard bugs in a content engine cluster at the points where one kind of path turns into another: a URL becomes a file path, a locale prefix is applied, a base URL is prepended, a sitemap entry is assembled. When every path is a `string`, nothing in a method signature says whether it expects a leading slash, a trailing slash, a `.html` extension, or a base URL already folded in, and the wrong shape passes through silently until it surfaces somewhere unrelated.
 
-When every path is a `string`, a method receives `string path` and callers squint at the parameter name to guess whether it carries a leading slash, a trailing slash, backslashes on Windows, a `.html` extension, a locale prefix, or the deployment base URL already folded in. The answer is almost never written down in the signature. It lives in a comment, a convention document, or the hard-won knowledge of whoever wrote the method. None of those survive a refactor.
+Pennington uses two small value types instead. `UrlPath` is a logical address; `FilePath` is a location on disk. Both convert implicitly from `string`, so call sites stay readable, but a parameter typed `UrlPath` says what it means and the two are not interchangeable.
 
-The alternatives Pennington considered were a single `string` convention with documented normalization rules (document the expected shape and hope everyone remembers), a `System.Uri`-based shape (too broad — absolute URLs carry scheme and host concerns that belong to the transport layer, not the content model), and typed records per concern. The typed-record approach won, and the rest of this page explains why the shape holds up in practice — paths as value types, composition as an operator, and canonical identity separated from output location at every level.
+The parts worth knowing as a consumer:
 
-## How it works
+- **The `/` operator composes paths.** It trims the trailing slash from the left side and the leading slash from the right before joining, so `basePath / "guides" / slug` never produces a doubled or missing slash.
+- **`UrlPath.Matches` compares the way a web server does.** `/foo/`, `/foo`, and `/foo/index.html` are the same directory page. Use it instead of string equality when checking whether a link or the current request points at a route.
+- **Normalization has names.** `EnsureLeadingSlash`, `EnsureTrailingSlash`, and their `Remove…` counterparts replace ad-hoc `TrimEnd('/')` calls.
 
-### `UrlPath` and `FilePath` as value types
+## A route has two identities
 
-`UrlPath` is a `readonly record struct` wrapping a single string. The implicit conversion from `string` keeps call sites readable — you can pass a string literal where a `UrlPath` is expected — but every parameter that means "URL" is typed that way rather than typed as `string`. That distinction is what lets the compiler catch the class of bugs that unit tests used to catch: a file path going into a URL slot, or a URL going into a file slot.
+Every page has two addresses that look similar and are not the same. The canonical path is the URL a reader bookmarks, the one cross-references resolve to and the sitemap lists. The output file is where the static build writes the HTML. For a page served at `/docs/getting-started/`, the canonical path is `/docs/getting-started/` and the output file is `docs/getting-started/index.html`.
 
-The `/` operator handles path composition. It trims a trailing slash from the left operand and a leading slash from the right, then joins them. The normalization methods — `EnsureLeadingSlash`, `EnsureTrailingSlash`, `RemoveTrailingSlash`, `RemoveLeadingSlash` — share vocabulary across every call site so that "does this path have a leading slash?" is never a judgment call at the use site; it is answered once by the type.
+`ContentRoute` carries both, along with the source file (absent for routes with no backing file), the locale the route serves, and whether it is a default-locale fallback for a missing translation. Keeping the two addresses as separate fields is what stops on-disk paths from leaking into sitemaps and `/index.html` from leaking into links: anything that generates a link reads the canonical path, and only the build reads the output file.
 
-The `Matches` method does real work for the resolver and link checker: it treats `/foo/`, `/foo/index.html`, and `/foo` as the same directory page. That behavior centralizes a subtle normalization rule that would otherwise have to be replicated, slightly differently each time, wherever route matching happens.
+A custom content service does not compute either by hand. `ContentRouteFactory` builds a route from a URL and derives the output file for you; the [custom content service how-to](xref:how-to.content-services.custom-content-service) shows which factory method fits which case.
 
-`FilePath` is the filesystem-shaped peer — same value-record shape, same `/` composition operator, with `Extension`, `FileName`, and `FileNameWithoutExtension` standing in for the URL normalization helpers. The two types are deliberately not interchangeable: a URL is a logical address, a file path is a disk location, and the boundary between them is crossed explicitly through `ContentRoute` rather than accidentally through an untyped string. See <xref:reference.api.content-route> for the full member surface of both.
+## Write canonical paths; let the rewriters do the rest
 
-### `ContentRoute`: canonical versus output
+A canonical path is always root-relative and carries neither a locale prefix nor the deployment base URL. Those are added later, as the response is written, by the HTML rewriters in [the response-processing pipeline](xref:explanation.core.response-processing): one prefixes the active locale, another prepends the base URL.
 
-Every page has two different identities that happen to look similar. The canonical identity is the URL the reader bookmarks, the URL the xref resolver writes into cross-links, the URL the sitemap lists. The output location is where the static build writes HTML on disk. For a page served at `/docs/getting-started/`, canonical identity is `UrlPath("/docs/getting-started/")` and output location is `FilePath("docs/getting-started/index.html")`. Those differ by a trailing slash and a filename, and the difference matters: conflating them is how sitemaps end up listing on-disk paths or xrefs emit `/index.html` into bookmarked URLs.
+That layering gives extension code a simple rule. Emit `/guides/intro/` — in a component, a head contributor, a rewriter, a generated page — and the same code is correct on the default locale, under `/fr/`, and when the site is deployed to `https://example.com/docs/`. Code that prepends the base URL itself gets it applied twice.
 
-`ContentRoute` holds several fields alongside the canonical and output paths. `SourceFile` points back at the Markdown file on disk, or is absent for programmatic routes. `Locale` annotates which translation this route serves. `IsFallback` flags routes that serve default-locale content where a translation is missing. The `AbsoluteUrl` composition method is a deliberate one-line operation rather than an automatic transform: it produces a fully qualified URL for feeds and structured data. Locale prefixing, base-URL application, and absolute-URL composition are all separate call sites, each composing the canonical path rather than quietly mutating it.
-
-### Why this matters for locale and base-URL rewriting
-
-This is where the canonical-versus-output separation earns its keep. Several `IHtmlResponseRewriter`s transform rendered HTML before it reaches the wire — xref resolution emits canonical paths from uids, locale rewriting prefixes the active locale, base-URL rewriting prepends the deployment prefix as the transport concern (the [response-processing explanation](xref:explanation.core.response-processing) owns the full chain and its ordering). The invariant they all depend on is the one this page is about: the canonical path stays stable as transforms layer on. None of these rewriters compose cleanly if the canonical URL is conflated with the output URL — the output file needs to be computed once at route construction and then left alone.
-
-The same separation drives the build crawler. `OutputGenerationService` fetches `CanonicalPath` over HTTP and writes the response body to `OutputOptions.OutputDirectory / OutputFile`. If canonical and output were a single string, every rewriter in the chain would need to know whether it was rewriting "for display" or "for disk" — and those two modes would have to stay in sync across every contributor and every future extension. Because they are two distinct fields on one record, rewriters only ever touch canonical paths and the crawler only ever writes output files. The two worlds do not need to negotiate.
+The exception is output that leaves the site. A feed entry or a structured-data block needs a fully qualified URL, and no rewriter runs over XML or JSON. For those, `ContentRoute.AbsoluteUrl` composes the absolute form explicitly from the site's canonical base.
 
 ## Further reading
 
-- Reference: [Routing types](xref:reference.api.content-route)
+- Reference: [Routing types](xref:reference.api.content-route) — the full member surface of `UrlPath`, `FilePath`, and `ContentRoute`.
 - How-to: [Host under a sub-path (base URL)](xref:how-to.deployment.base-url)
-- Explanation: [Response processing and rewriters](xref:explanation.core.response-processing)
-- External: [Parse, don't validate (Alexis King)](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)
+- Explanation: [The response-processing pipeline](xref:explanation.core.response-processing) — the rewriter chain that layers locale and base URL onto canonical paths.

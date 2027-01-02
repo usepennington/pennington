@@ -75,4 +75,4 @@ A custom `IContentService` yields one `EndpointSource` per route so the build cr
 ## Related
 
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service)
-- Background: [The content pipeline and union types](xref:explanation.core.content-pipeline)
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline)

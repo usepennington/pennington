@@ -91,5 +91,4 @@ That's the whole wiring. The pipeline routes each URL to the parser and renderer
 ## Related
 
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service) — implement `IContentService` directly when content isn't file-backed.
-- Background: [Why ContentSource is a union](xref:explanation.core.content-source) — what `FileSource` is and how the dispatcher routes a format to its parser and renderer.
-- Background: [The content pipeline](xref:explanation.core.content-pipeline) — the discover → parse → render path your format plugs into.
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline) — the discover → parse → render path your format plugs into, and what `FileSource` and its format key are.

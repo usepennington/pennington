@@ -146,7 +146,7 @@ Edits during `dotnet run` propagate immediately.
 - How-to: [Source content from outside the file system](xref:how-to.content-services.custom-content-service)
 - How-to: [Paginate a long listing](xref:how-to.discovery.pagination)
 - How-to: [Render a Razor page on a bare host](xref:how-to.response-pipeline.razor-page-on-bare-host)
-- Background: [The content pipeline and union types](xref:explanation.core.content-pipeline)
+- Background: [How a page moves through the content pipeline](xref:explanation.core.content-pipeline)
 
 ## Caveats
 

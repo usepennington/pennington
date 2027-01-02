@@ -25,7 +25,7 @@ nodes:
   - { id: shards, title: Per-locale shards, subtitle: "/search/{locale}/", kind: db }
   - { id: client, title: Browser client, subtitle: "dewey-search.js", kind: user }
 edges:
-  - { from: render, to: extractor, label: render fold }
+  - { from: render, to: extractor, label: rendered HTML }
   - { from: extractor, to: builder, label: sections }
   - { from: builder, to: shards, label: "index.json · d-* · t-* · f-*" }
   - { from: shards, to: client, label: fetched on demand }
@@ -45,22 +45,22 @@ A site of any size produces an index too large to ship as one file and download 
 
 Each locale gets a tree under `/search/{locale}/`:
 
-- `index.json` — the entrypoint, carrying only what ranking needs before any result is displayed: the ranking statistics, each record's priority and quantized length, the facet label vocabularies, the breadcrumb label dictionary, the stemmed synonym map, and the list of term-shard keys.
-- `d-*.json` — document-table shards: the URL, title, and breadcrumb ids for a run of records. URLs and titles are front-coded against the previous row, which collapses the long shared prefixes a sorted route list produces.
-- `t-*.json` — term shards. Terms are bucketed by the first few characters of their stemmed form, so a query fetches only the shards for the terms it contains.
+- `index.json` — the entrypoint, carrying only what ranking needs before any result is displayed: ranking statistics, facet labels, synonyms, and the list of term shards.
+- `d-*.json` — document-table shards: the URL, title, and breadcrumb for a run of records.
+- `t-*.json` — term shards, bucketed by the first few characters of each term, so a query fetches only the shards for the terms it contains.
 - `f-*.json` — per-page fragments holding the indexed body text, fetched only when a page surfaces in results.
 
 The split is deliberate: ranking a query needs statistics for every record, but titles and URLs are needed only for the handful of records actually shown. Holding the document table back shrinks the first-keystroke download to the part that ranking actually uses — this site's 2,695 records ship a 43 KB entrypoint while the 183 KB document table stays cold until a query produces hits. The entrypoint still carries a few bytes per record, so it grows with the corpus; it just grows far more slowly than a catalogue of every URL and title would.
 
 The client downloads `index.json` once, then pulls term shards, the document shards covering its hits, and fragments on demand. Typing a query fetches a handful of small files rather than one large one; opening a result fetches that page's fragment and nothing else. The shard granularity is tunable, but the default keeps shards small enough that no single fetch dominates.
 
-## The build is a fold over the render
+## The index comes from the rendered pages
 
-The index is not a second pass over the content. `SearchArtifactService` folds over the same site projection that produced every page's HTML, so each page's rendered body and heading split already exist by the time search sees them — building the index is a pure mapping from rendered page to records, not a re-render.
+The index is built from each page's final HTML — after the markdown pipeline, components, and rewriters have run — not from the markdown source. Whatever a reader can see on the page is what search indexes, including content produced by components or a custom content service, and the build does not render anything twice to get it.
 
-The same service feeds two consumers: the build-time emitter that writes the JSON files into the static output, and the dev-time middleware that serves them live. One source of truth means the index a developer queries locally is the index that ships. Because the service derives its state from content files, it is file-watched: edit a page and the index it holds is dropped and rebuilt.
+The same index is served live in development and written to disk by the build, so the search you try locally is the search that ships. Edit a page while the site is running and the index is rebuilt.
 
-Two kinds of page never reach a record. Pages marked `search: false` are excluded upstream — the content service's table-of-contents builder sets `ExcludeFromSearch`, and the fold skips them — while still rendering at their URL and appearing in the sidebar. Pages with no HTML body (endpoint and llms-only sources) have nothing to index and are skipped too.
+Two kinds of page never reach a record. Pages marked `search: false` are left out while still rendering at their URL and appearing in the sidebar. Pages with no HTML body (endpoint and llms-only sources) have nothing to index and are skipped too.
 
 ## What becomes a facet
 
@@ -70,7 +70,7 @@ Area is the only facet on by default. Areas are few and stable, so they read wel
 
 ## One index tree per locale
 
-A multi-locale site is really several sites sharing a host, and a French query should not match English bodies. So the fold groups records by the page's locale and builds a separate DeweySearch index per group, laid out under its own `/search/{locale}/` tree. Every configured locale gets a tree even when it has no content yet — a registered-but-empty locale serves a valid entrypoint with an empty document table rather than a 404, so the client's fetch always resolves.
+A multi-locale site is really several sites sharing a host, and a French query should not match English bodies. So the build groups records by the page's locale and builds a separate DeweySearch index per group, laid out under its own `/search/{locale}/` tree. Every configured locale gets a tree even when it has no content yet — a registered-but-empty locale serves a valid entrypoint with an empty document table rather than a 404, so the client's fetch always resolves.
 
 The browser client picks which tree to query from the first URL path segment, matched against the `data-locales` list the layout emits, falling back to the default locale. The locale routing that puts `/fr/` in front of a French page is the same signal that selects the French index — the two stay aligned without a separate configuration.
 
